@@ -116,9 +116,7 @@ Fine-tuning
 └── dataloader_finetune_challenge2.py  ← windowed EEG dataset with p-factor labels
 
 Utilities
-├── eeg_augmentations.py         ← multi-crop augmentations
-├── preprocessing.py             ← bandpass / notch / highpass filters
-└── transfer_learning.py         ← load pretrained weights, freeze/unfreeze encoder
+└── eeg_augmentations.py         ← multi-crop augmentations (time shift, noise, channel dropout)
 ```
 
 ---
