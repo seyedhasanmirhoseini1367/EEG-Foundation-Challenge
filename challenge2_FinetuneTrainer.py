@@ -1,5 +1,5 @@
-# challenge2_finetune.py
-# Complete fine-tuning pipeline for p-factor prediction
+# challenge2_FinetuneTrainer.py
+# Fine-tuning pipeline for psychopathology (p-factor) prediction
 
 import torch
 import torch.nn as nn
@@ -9,25 +9,6 @@ import time
 from datetime import datetime
 import json
 from torch.utils.data import DataLoader, Subset
-import matplotlib.pyplot as plt
-from tqdm import tqdm
-from sklearn.metrics import mean_absolute_error, r2_score, mean_squared_error
-import warnings
-
-warnings.filterwarnings('ignore')
-
-from EEG_Competition.dataloader_challenge2 import PFactorFineTuneDataset, pfactor_raw_collate_fn
-from EEG_Competition.Pretrain_Model import EEGFoundationModel
-
-# challenge2_FinetuneTrainer.py
-import torch
-import torch.nn as nn
-import numpy as np
-import os
-import time
-from datetime import datetime
-import json
-from torch.utils.data import DataLoader
 import matplotlib.pyplot as plt
 from tqdm import tqdm
 from sklearn.metrics import mean_absolute_error, r2_score, mean_squared_error

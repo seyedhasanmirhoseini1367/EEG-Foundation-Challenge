@@ -75,11 +75,11 @@ Fine-tuning on a second cognitive task using windowed EEG epochs and subject-lev
 ├── preprocessing.py             # Signal filtering utilities
 ├── transfer_learning.py         # Helpers for loading pretrained weights
 ├── advanced_contrastive.py      # BYOL, SwAV, VICReg modules
-├── challenge1_FinetuneTrainer.py    # Fine-tuning trainer — RT prediction
-├── challenge2_FinetuneTrainer.py    # Fine-tuning trainer — Challenge 2
-├── dataloader_finetune_challenge1.py  # Dataset for Challenge 1
-├── dataloader_finetune_challenge2.py  # Dataset for Challenge 2
-└── dataloader_challenge2.py          # Alternate Challenge 2 loader
+├── challenge1_FinetuneTrainer.py      # Fine-tuning trainer — RT prediction
+├── challenge2_FinetuneTrainer.py      # Fine-tuning trainer — p-factor prediction
+├── dataloader_finetune_challenge1.py  # Dataset for Challenge 1 (windowed EEG + RT labels)
+├── dataloader_finetune_challenge2.py  # Dataset for Challenge 2 v1 (min/max windows per subject)
+└── dataloader_challenge2.py          # Dataset for Challenge 2 v2 (random task sampling per subject)
 ```
 
 ---
