@@ -16,6 +16,9 @@ import warnings
 
 warnings.filterwarnings('ignore')
 
+from EEG_Competition.Pretrain_Model import EEGFoundationModel
+from EEG_Competition.dataloader_finetune_challenge2 import PsychopathologyDataset, psychopathology_collate_fn
+
 
 class PsychopathologyFinetuneTrainer:
     """
@@ -413,8 +416,6 @@ class PsychopathologyFinetuneTrainer:
 # ===================== Main Fine-tuning Script =====================
 
 if __name__ == '__main__':
-    from EEG_Competition.dataloader_finetune_challenge2 import PsychopathologyDataset, psychopathology_collate_fn
-
     # Configuration
     finetune_config = {
         'batch_size': 64,
