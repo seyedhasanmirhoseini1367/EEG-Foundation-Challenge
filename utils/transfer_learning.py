@@ -6,7 +6,7 @@ prepare it for fine-tuning on a downstream task.
 """
 
 import torch
-from Pretrain_Model import EEGFoundationModel
+from pretraining.Pretrain_Model import EEGFoundationModel
 
 
 def load_pretrained(checkpoint_path: str, model_kwargs: dict, device: str = 'cpu',

@@ -139,15 +139,17 @@ tqdm
 
 ## Quick Start
 
+Run all scripts from the **repo root** so the package imports resolve correctly.
+
 **Pretraining:**
 ```bash
-python training.py
+python -m pretraining.training
 ```
 
 **Fine-tuning:**
 ```bash
-python challenge1_FinetuneTrainer.py   # Challenge 1: reaction time
-python challenge2_FinetuneTrainer.py   # Challenge 2: p-factor
+python -m finetuning.challenge1_FinetuneTrainer   # Challenge 1: reaction time
+python -m finetuning.challenge2_FinetuneTrainer   # Challenge 2: p-factor
 ```
 
 Set `base_path` (data directory) and `pretrain_checkpoint` (path to saved `.pt` file) inside the `__main__` blocks of each script.

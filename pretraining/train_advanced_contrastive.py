@@ -10,9 +10,9 @@ import matplotlib.pyplot as plt
 import json
 from datetime import datetime
 
-from EEG_Competition.pretrain_dataloader import EEGPretrainDataset, pretrain_collate_fn
-from EEG_Competition.eeg_augmentations import EEGAugmentor
-from EEG_Competition.advanced_contrastive import EEGFoundationModelAdvanced
+from pretraining.pretrain_dataloader import EEGPretrainDataset, pretrain_collate_fn
+from utils.eeg_augmentations import EEGAugmentor
+from pretraining.advanced_contrastive import EEGFoundationModelAdvanced
 
 
 class AdvancedContrastiveTrainer:

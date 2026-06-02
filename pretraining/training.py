@@ -15,9 +15,9 @@ import torch.distributed as dist
 
 warnings.filterwarnings('ignore')
 
-from EEG_Competition.pretrain_dataloader import EEGPretrainDataset, pretrain_collate_fn
-from EEG_Competition.Pretrain_Model import EEGFoundationModel, MultiTaskPretrainLoss, Projector, VICRegProjector
-from EEG_Competition.eeg_augmentations import EEGAugmentor
+from pretraining.pretrain_dataloader import EEGPretrainDataset, pretrain_collate_fn
+from pretraining.Pretrain_Model import EEGFoundationModel, MultiTaskPretrainLoss, Projector, VICRegProjector
+from utils.eeg_augmentations import EEGAugmentor
 
 
 class EEGFoundationTrainer:

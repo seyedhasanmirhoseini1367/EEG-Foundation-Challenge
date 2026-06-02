@@ -290,7 +290,7 @@ class EEGFoundationModelAdvanced(nn.Module):
         self.use_vicreg = use_vicreg
 
         # Import your existing components
-        from Pretrain_Model import EEGPatchEmbedding, PositionalEncoding
+        from pretraining.Pretrain_Model import EEGPatchEmbedding, PositionalEncoding
 
         # Online network (trainable)
         self.online_patch_embed = EEGPatchEmbedding(n_channels, patch_size, d_model)

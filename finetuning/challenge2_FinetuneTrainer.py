@@ -16,8 +16,8 @@ import warnings
 
 warnings.filterwarnings('ignore')
 
-from EEG_Competition.Pretrain_Model import EEGFoundationModel
-from EEG_Competition.dataloader_finetune_challenge2 import PsychopathologyDataset, psychopathology_collate_fn
+from pretraining.Pretrain_Model import EEGFoundationModel
+from finetuning.dataloader_finetune_challenge2 import PsychopathologyDataset, psychopathology_collate_fn
 
 
 class PsychopathologyFinetuneTrainer:

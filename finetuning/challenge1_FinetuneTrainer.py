@@ -377,8 +377,8 @@ class EEGFinetuneTrainer:
 # ===================== Main Fine-tuning Script =====================
 
 if __name__ == '__main__':
-    from EEG_Competition.dataloader_finetune_challenge1 import EEGFinetuneDataset
-    from EEG_Competition.Pretrain_Model import EEGFoundationModel
+    from finetuning.dataloader_finetune_challenge1 import EEGFinetuneDataset
+    from pretraining.Pretrain_Model import EEGFoundationModel
 
     # Configuration
     finetune_config = {
