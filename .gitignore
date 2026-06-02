@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+*.pth
+*.pt
+*.pkl
+*.csv
+*.png
+*.gif
+*.html
+*.wav
+*.log
+.idea/
+.vscode/
+lightning_logs/
+catboost_info/
+preprocessed/
