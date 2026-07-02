@@ -1,6 +1,6 @@
 # EEG Foundation Model Challenge
 
-A self-supervised EEG foundation model pretrained on unlabeled multi-task EEG data using masked signal reconstruction (MAE) and VICReg contrastive learning, then fine-tuned on two downstream cognitive neuroscience prediction tasks.
+A self-supervised EEG foundation model pretrained on unlabeled multi-task EEG data using masked signal reconstruction (MAE) and VICReg (a non-contrastive, information-maximization self-supervised method), then fine-tuned on two downstream cognitive neuroscience prediction tasks.
 
 ---
 
@@ -35,13 +35,13 @@ A self-supervised EEG foundation model pretrained on unlabeled multi-task EEG da
          │                    │
         z1                   z2
          └────────┬───────────┘
-              VICReg Loss                        ← contrastive objective
+              VICReg Loss                        ← non-contrastive objective
         (Invariance + Variance + Covariance)
 
     Also: Transformer Decoder → Reconstruction Head
           MSE on 60% masked patches              ← MAE objective
 
-    Total Loss = λ_recon × MAE + λ_contrast × VICReg
+    Total Loss = λ_recon × MAE + λ_vicreg × VICReg
 ```
 
 ### Phase 2 — Fine-tuning
@@ -63,7 +63,7 @@ A self-supervised EEG foundation model pretrained on unlabeled multi-task EEG da
 
 ## Why VICReg?
 
-Standard contrastive methods (SimCLR, NT-Xent) require large batch sizes or memory banks to avoid representation collapse. **VICReg** replaces this with three explicit terms:
+Standard contrastive methods (SimCLR, NT-Xent) rely on negative pairs and a similarity metric (e.g. InfoNCE) to push dissimilar samples apart, which requires large batch sizes or memory banks to avoid representation collapse. **VICReg** is a non-contrastive, information-maximization method — it uses no negative pairs at all, and instead prevents collapse directly by regularizing the embedding statistics with three explicit terms:
 
 | Term | What it enforces |
 |---|---|
