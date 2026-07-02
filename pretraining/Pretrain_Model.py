@@ -380,7 +380,7 @@ class MultiTaskPretrainLoss(nn.Module):
 class VICRegLoss(nn.Module):
     """
     VICReg: Variance-Invariance-Covariance Regularization
-    Simple drop-in replacement for your current contrastive loss
+    Simple drop-in replacement for current contrastive loss
     """
 
     def __init__(self, sim_weight=25.0, var_weight=40.0, cov_weight=1.0, eps=1e-4):
@@ -398,7 +398,7 @@ class VICRegLoss(nn.Module):
         batch_size = z1.shape[0]
         dim = z1.shape[1]
 
-        # Normalize (as in your NT-Xent, but optional for VICReg—paper doesn't normalize, but it's fine)
+        # Normalize (as in NT-Xent, but optional for VICReg—paper doesn't normalize, but it's fine)
         z1 = F.normalize(z1, dim=1)
         z2 = F.normalize(z2, dim=1)
 
