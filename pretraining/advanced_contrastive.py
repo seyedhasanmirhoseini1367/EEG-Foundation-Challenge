@@ -1,6 +1,6 @@
 # advanced_contrastive.py
 # State-of-the-art contrastive learning combining:
-# 1. BYOL (Bootstrap Your Own Latent) - no negative pairs needed
+# 1. BYOL (Bootstrap Own Latent) - no negative pairs needed
 # 2. SwAV (Swapped Assignment between Views) - clustering approach
 # 3. VICReg (Variance-Invariance-Covariance Regularization)
 # 4. Multi-crop strategy from SwAV
@@ -68,7 +68,7 @@ class VICRegProjector(nn.Module):
 
 class BYOLLoss(nn.Module):
     """
-    BYOL: Bootstrap Your Own Latent (NeurIPS 2020)
+    BYOL: Bootstrap Own Latent (NeurIPS 2020)
     Advantages:
     - No negative pairs needed (more memory efficient)
     - Asymmetric architecture prevents collapse
@@ -289,7 +289,7 @@ class EEGFoundationModelAdvanced(nn.Module):
         self.momentum = momentum
         self.use_vicreg = use_vicreg
 
-        # Import your existing components
+        # Import existing components
         from pretraining.Pretrain_Model import EEGPatchEmbedding, PositionalEncoding
 
         # Online network (trainable)
