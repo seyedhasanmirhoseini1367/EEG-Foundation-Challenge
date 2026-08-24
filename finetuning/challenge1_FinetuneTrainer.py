@@ -379,6 +379,7 @@ class EEGFinetuneTrainer:
 if __name__ == '__main__':
     from finetuning.dataloader_finetune_challenge1 import EEGFinetuneDataset
     from pretraining.Pretrain_Model import EEGFoundationModel
+    from utils.splits import find_release_dirs, subject_level_split
 
     # Configuration
     finetune_config = {
@@ -391,8 +392,12 @@ if __name__ == '__main__':
         'window_length_s': 2.0,
         'stimulus_offset_s': 0.5,
         'checkpoint_interval': 20,
+        'seed': 42,
         'device': 'cuda' if torch.cuda.is_available() else 'cpu'
     }
+
+    torch.manual_seed(finetune_config['seed'])
+    np.random.seed(finetune_config['seed'])
 
     print(f"Using device: {finetune_config['device']}")
 
@@ -420,31 +425,36 @@ if __name__ == '__main__':
 
     # ============ Create Fine-tuning Datasets ============
     base_path = 'D:/EEGChallenge'
-    root_dirs = [os.path.join(base_path, d) for d in os.listdir(base_path)
-                 if os.path.isdir(os.path.join(base_path, d)) and d.startswith('R')]
+    root_dirs = find_release_dirs(base_path)
 
-    # Split: 80% train, 20% validation
-    np.random.shuffle(root_dirs)
-    split_idx = int(0.8 * len(root_dirs))
-    train_dirs = root_dirs[:split_idx]
-    val_dirs = root_dirs[split_idx:]
+    # Split by subject rather than by release directory: a subject never lands on
+    # both sides, and the seed makes the split reproducible across runs.
+    train_subjects, val_subjects = subject_level_split(
+        root_dirs, val_frac=0.2, seed=finetune_config['seed']
+    )
 
-    print(f"\nTraining directories: {len(train_dirs)}")
-    print(f"Validation directories: {len(val_dirs)}")
+    print()
+    print(f"Releases: {len(root_dirs)}")
+    print(f"Training subjects: {len(train_subjects)}")
+    print(f"Validation subjects: {len(val_subjects)}")
 
     # Create datasets
     train_dataset = EEGFinetuneDataset(
-        train_dirs,
+        root_dirs,
         window_length_s=finetune_config['window_length_s'],
         stimulus_offset_s=finetune_config['stimulus_offset_s'],
-        tasks=['contrastChangeDetection']
+        tasks=['contrastChangeDetection'],
+        subjects=train_subjects
     )
 
+    # Validation inherits the training statistics instead of fitting its own.
     val_dataset = EEGFinetuneDataset(
-        val_dirs,
+        root_dirs,
         window_length_s=finetune_config['window_length_s'],
         stimulus_offset_s=finetune_config['stimulus_offset_s'],
-        tasks=['contrastChangeDetection']
+        tasks=['contrastChangeDetection'],
+        subjects=val_subjects,
+        norm_stats=train_dataset.norm_stats
     )
 
     print(f"Training windows: {len(train_dataset)}")
@@ -467,28 +477,31 @@ if __name__ == '__main__':
         pin_memory=False
     )
 
-    # ============ Setup Optimizer ============
-    # Only optimize task head parameters if freezing encoder
-    if finetune_config['freeze_encoder']:
-        params_to_optimize = [p for p in model.parameters() if p.requires_grad]
-    else:
-        params_to_optimize = model.parameters()
-
-    optimizer = torch.optim.AdamW(
-        params_to_optimize,
-        lr=finetune_config['learning_rate'],
-        weight_decay=finetune_config['weight_decay']
-    )
-
     # ============ Create Trainer and Start Fine-tuning ============
+    # The trainer's __init__ adds the task head and freezes the encoder, so it
+    # must run BEFORE the optimizer is built - otherwise the optimizer captures
+    # the (about to be frozen) encoder params and misses the head entirely,
+    # making every step() a no-op.
     trainer = EEGFinetuneTrainer(
         model=model,
         train_loader=train_loader,
         val_loader=val_loader,
-        optimizer=optimizer,
+        optimizer=None,
         device=finetune_config['device'],
         config=finetune_config,
         freeze_encoder=finetune_config['freeze_encoder']
+    )
+
+    # ============ Setup Optimizer ============
+    # Now requires_grad is accurate: task head only if frozen, everything if not.
+    params_to_optimize = [p for p in model.parameters() if p.requires_grad]
+    if not params_to_optimize:
+        raise RuntimeError("No trainable parameters - optimizer would be a no-op")
+
+    trainer.optimizer = torch.optim.AdamW(
+        params_to_optimize,
+        lr=finetune_config['learning_rate'],
+        weight_decay=finetune_config['weight_decay']
     )
 
     # Start fine-tuning

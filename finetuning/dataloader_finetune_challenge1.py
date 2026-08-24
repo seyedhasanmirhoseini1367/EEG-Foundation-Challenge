@@ -24,7 +24,9 @@ class EEGFinetuneDataset(Dataset):
     def __init__(self, root_dirs: List[str], window_length_s: float = 2.0,
                  stimulus_offset_s: float = 0.5, sfreq: int = 100,
                  tasks: Optional[List[str]] = None, transform=None,
-                 normalization: str = 'zscore', fit_normalization: bool = True):
+                 normalization: str = 'zscore', fit_normalization: bool = True,
+                 subjects: Optional[List[str]] = None,
+                 norm_stats: Optional[dict] = None):
         """
         Args:
             root_dirs: List of directories
@@ -35,6 +37,9 @@ class EEGFinetuneDataset(Dataset):
             transform: Data transformation
             normalization: Type of normalization ('zscore', 'minmax', None)
             fit_normalization: Whether to compute normalization stats from entire dataset
+            subjects: Restrict to these subject IDs (None = every subject found)
+            norm_stats: Reuse statistics fitted on another split instead of
+                fitting new ones - pass the train set's `norm_stats` to the val set
         """
         self.window_length_s = window_length_s
         self.stimulus_offset_s = stimulus_offset_s
@@ -44,6 +49,7 @@ class EEGFinetuneDataset(Dataset):
         self.transform = transform
         self.normalization = normalization
         self.fit_normalization = fit_normalization
+        self.subjects = set(subjects) if subjects is not None else None
 
         # Store normalization statistics
         self.global_mean = None
@@ -63,8 +69,15 @@ class EEGFinetuneDataset(Dataset):
         print(f"Offset: {stimulus_offset_s}s after stimulus")
         print(f"Using normalization: {normalization}")
 
+        # Reuse the training split's statistics when given, so the validation set
+        # is never normalized using statistics derived from itself.
+        if norm_stats is not None:
+            self.global_mean = norm_stats['mean']
+            self.global_std = norm_stats['std']
+            self.global_min = norm_stats['min']
+            self.global_max = norm_stats['max']
         # First pass: collect all windows if normalization fitting is needed
-        if fit_normalization and normalization is not None:
+        elif fit_normalization and normalization is not None:
             self._collect_windows_for_normalization(root_dirs, tasks)
 
         # Second pass: process files with normalization
@@ -72,7 +85,7 @@ class EEGFinetuneDataset(Dataset):
             if not os.path.exists(root_dir):
                 continue
 
-            subjects = [d for d in os.listdir(root_dir) if d.startswith('sub-')]
+            subjects = self._subjects_in(root_dir)
 
             for subject in subjects:
                 eeg_dir = os.path.join(root_dir, subject, 'eeg')
@@ -89,6 +102,21 @@ class EEGFinetuneDataset(Dataset):
 
         print(f"Created {len(self.windows)} windows with targets")
 
+    def _subjects_in(self, root_dir: str) -> List[str]:
+        """Subject directories in root_dir, restricted to this split's allow-list."""
+        found = sorted(d for d in os.listdir(root_dir) if d.startswith('sub-'))
+        if self.subjects is None:
+            return found
+        return [d for d in found if d in self.subjects]
+
+    @property
+    def norm_stats(self) -> Optional[dict]:
+        """Fitted normalization statistics, for reuse by another split."""
+        if self.global_mean is None:
+            return None
+        return {'mean': self.global_mean, 'std': self.global_std,
+                'min': self.global_min, 'max': self.global_max}
+
     def _collect_windows_for_normalization(self, root_dirs: List[str], tasks: List[str]):
         """Collect all window data to compute global normalization statistics"""
         print("Computing global normalization statistics...")
@@ -98,7 +126,7 @@ class EEGFinetuneDataset(Dataset):
             if not os.path.exists(root_dir):
                 continue
 
-            subjects = [d for d in os.listdir(root_dir) if d.startswith('sub-')]
+            subjects = self._subjects_in(root_dir)
 
             for subject in subjects:
                 eeg_dir = os.path.join(root_dir, subject, 'eeg')
@@ -161,7 +189,7 @@ class EEGFinetuneDataset(Dataset):
             return window_data
 
         if self.normalization == 'zscore':
-            if self.fit_normalization and self.global_mean is not None:
+            if self.global_mean is not None:
                 # Use global statistics
                 std = np.where(self.global_std == 0, 1e-8, self.global_std)
                 return (window_data - self.global_mean) / std
@@ -173,7 +201,7 @@ class EEGFinetuneDataset(Dataset):
                 return (window_data - mean) / std
 
         elif self.normalization == 'minmax':
-            if self.fit_normalization and self.global_min is not None:
+            if self.global_min is not None:
                 # Use global statistics
                 range_vals = self.global_max - self.global_min
                 range_vals = np.where(range_vals == 0, 1e-8, range_vals)

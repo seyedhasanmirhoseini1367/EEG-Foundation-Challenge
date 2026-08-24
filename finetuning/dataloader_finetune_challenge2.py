@@ -31,7 +31,9 @@ class PsychopathologyDataset(Dataset):
             transform=None,
             target_variable: str = 'externalizing',
             min_windows_per_subject: int = 1,
-            max_windows_per_subject: int = 1
+            max_windows_per_subject: int = 1,
+            subjects: Optional[List[str]] = None,
+            seed: int = 42
     ):
         """
         Args:
@@ -43,11 +45,15 @@ class PsychopathologyDataset(Dataset):
             target_variable: Psychopathology dimension to predict
             min_windows_per_subject: Minimum windows per subject
             max_windows_per_subject: Maximum windows per subject
+            subjects: Restrict to these subject IDs (None = every subject found)
+            seed: Seed for per-subject window sampling, so the dataset is reproducible
         """
         self.window_length_s = window_length_s
         self.sfreq = sfreq
         self.window_samples = int(window_length_s * sfreq)  # 200 samples
         self.transform = transform
+        self.subjects = set(subjects) if subjects is not None else None
+        self._rng = np.random.default_rng(seed)
         self.target_variable = target_variable
         self.min_windows = min_windows_per_subject
         self.max_windows = max_windows_per_subject
@@ -124,7 +130,9 @@ class PsychopathologyDataset(Dataset):
 
     def _process_directory(self, root_dir: str, tasks: List[str], psychopathology_scores: Dict[str, float]):
         """Process a single directory and create EEG windows"""
-        subjects = [d for d in os.listdir(root_dir) if d.startswith('sub-')]
+        subjects = sorted(d for d in os.listdir(root_dir) if d.startswith('sub-'))
+        if self.subjects is not None:
+            subjects = [d for d in subjects if d in self.subjects]
 
         for subject in subjects:
             # Check if subject has psychopathology score
@@ -155,7 +163,7 @@ class PsychopathologyDataset(Dataset):
             # Sample windows for this subject
             if subject_windows:
                 n_windows = min(max(self.min_windows, len(subject_windows)), self.max_windows)
-                selected_windows = np.random.choice(
+                selected_windows = self._rng.choice(
                     len(subject_windows),
                     size=n_windows,
                     replace=False
